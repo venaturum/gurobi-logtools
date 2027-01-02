@@ -1,4 +1,4 @@
-from typing import Dict
+from typing import Dict, List, Optional
 from gurobi_logtools.parsers.presolve import PresolveParser
 from gurobi_logtools.parsers.quality import QualityParser
 from gurobi_logtools.parsers.single_log_base import SingleLogBase
@@ -57,15 +57,15 @@ class MultiObjParser(Parser):
 
     start_patterns = [
         re.compile(
-            r"Multi-objectives: starting optimization.*with (?P<NumObjPasses>\d+) objectives\s?...$",
+            r"Multi-objectives: starting optimization.*with (?P<NumObjPassesPlanned>\d+) objectives\s?...$",
         ),
         re.compile(
-            r"Multi-objectives: starting optimization.*with (?P<NumObj>\d+) objectives \((?P<NumObjPasses>\d+) combined\)\s?...$"
+            r"Multi-objectives: starting optimization.*with (?P<NumObj>\d+) objectives \((?P<NumObjPassesPlanned>\d+) combined\)\s?...$"
         ),
     ]
 
     termination_pattern = re.compile(
-        rf"Multi-objectives: (solved|stopped) in (?P<Runtime>{float_pattern}) seconds \((?P<Work>{float_pattern}) work units\)(, solution count (?P<SolCount>\d+))?",
+        rf"Multi-objectives: (?:solved|(?P<Stopped>stopped)) in (?P<Runtime>{float_pattern}) seconds \((?P<Work>{float_pattern}) work units\)(, solution count (?P<SolCount>\d+))?",
     )
 
     def __init__(self):
@@ -75,6 +75,7 @@ class MultiObjParser(Parser):
         # State
         self._started = False
         self._terminated = False
+        self._stopped = False
         self._summary = {}
         self.parser: Parser = self.initial_presolve_parser
         self.subsequent: ObjNLogParser = self._ObjNLogParser()
@@ -97,7 +98,7 @@ class MultiObjParser(Parser):
                     self._started = True
                     parse_result = typeconvert_groupdict(match)
                     if "NumObj" not in parse_result:  # pure hierarchical model
-                        parse_result["NumObj"] = parse_result["NumObjPasses"]
+                        parse_result["NumObj"] = parse_result["NumObjPassesPlanned"]
                     self._summary.update(parse_result)
                     return ParseResult(parse_result)
             return ParseResult(matched=False)
@@ -105,6 +106,7 @@ class MultiObjParser(Parser):
         match = self.termination_pattern.match(line)
         if match:
             parse_result = typeconvert_groupdict(match)
+            self._stopped = parse_result.pop("Stopped", None) is not None
             self._summary.update(parse_result)
             self._terminated = True
             return ParseResult(parse_result)
@@ -128,14 +130,49 @@ class MultiObjParser(Parser):
 
         return parse_result
 
-    def get_summary(self) -> Dict:
+    def _get_status(self, passes: List[Dict]) -> Optional[str]:
+        """Return the status of the run, for logs that don't state it at the end.
+
+        If there is a line with the overall reason, it follows the termination line
+        and is handled by the TerminationParser, which takes precedence.
+        """
+        if not self._stopped:
+            # "solved" without a solution means e.g. infeasible, not optimal.
+            return "OPTIMAL" if self._summary.get("SolCount") else None
+        status = passes[-1].get("Status") if passes else None
+        # An optimal pass can't be the reason for stopping, so the log is truncated.
+        return status if status != "OPTIMAL" else None
+
+    def _get_num_passes(self, passes: List[Dict], model_type: str) -> int:
+        """Return the value of Gurobi's NumObjPasses attribute.
+
+        It counts the passes that were started, except that for an LP, the last one
+        only counts if it is optimal. Models with e.g. SOS constraints have the type
+        LP too, but are solved as a MIP, which shows in the node count.
+        """
+        if (
+            passes
+            and model_type == "LP"
+            and "NodeCount" not in passes[-1]
+            and passes[-1].get("Status") != "OPTIMAL"
+        ):
+            return len(passes) - 1
+        return len(passes)
+
+    def get_summary(self, model_type: str = "") -> Dict:
         if not self._started:
             return {}
-        return {
+        summary = {
             **self._summary,
             **self.initial_presolve_parser.get_summary(add_model_type=False),
             **self.quality_parser.get_summary(),
         }
+        if self._terminated:
+            passes = self.get_objn_summaries()
+            summary["NumObjPasses"] = self._get_num_passes(passes, model_type)
+            if status := self._get_status(passes):
+                summary["Status"] = status
+        return summary
 
     def get_objn_summaries(self):
         return [parser.get_summary() for parser in self.objn_parsers]

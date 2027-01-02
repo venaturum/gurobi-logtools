@@ -1,0 +1,75 @@
+
+Gurobi 14.0.0 (armlinux64, Python) logging started Sat Jan  2 10:15:32 2027
+
+Set parameter LogToConsole to value 0
+Set parameter LogFile to value "z_lp_dual_it5.log"
+Restricted license - for non-production use only - expires 2028-11-29
+Set parameter LPWarmStart to value 0
+Set parameter Presolve to value 0
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (armlinux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: ARM64
+Thread count: 6 physical cores, 6 logical processors, using up to 6 threads
+
+Non-default parameters:
+LPWarmStart  0
+LogToConsole  0
+Presolve  0
+
+Optimize a model with 25 rows, 60 columns and 1500 nonzeros (Max)
+Model fingerprint: 0x277c7e7c
+Model has 60 linear objective coefficients
+Variable types: 60 continuous, 0 integer (0 binary)
+Coefficient statistics:
+  Matrix range     [1e+01, 1e+02]
+  Objective range  [1e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [1e+03, 2e+03]
+
+
+---------------------------------------------------------------------------
+Multi-objectives: starting optimization (max) with 3 objectives... 
+---------------------------------------------------------------------------
+
+Multi-objectives: optimize objective 1 () ...
+---------------------------------------------------------------------------
+
+Optimize a model with 25 rows, 60 columns and 1500 nonzeros (Max)
+Model fingerprint: 0xddd6d250
+Model has 60 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+01, 1e+02]
+  Objective range  [1e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [1e+03, 2e+03]
+
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    2.1300000e+32   6.441406e+32   2.130000e+02      0s
+      23    2.8061663e+03   0.000000e+00   0.000000e+00      0s
+
+Solved in 23 iterations and 0.00 seconds (0.00 work units)
+Optimal objective  2.806166341e+03
+---------------------------------------------------------------------------
+
+Multi-objectives: optimize objective 2 () ...
+---------------------------------------------------------------------------
+
+Optimize a model with 25 rows, 60 columns and 1500 nonzeros (Max)
+Model has 60 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+01, 1e+02]
+  Objective range  [1e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [1e+03, 2e+03]
+
+LP warm-start: discard basis
+
+       0   -0.0000000e+00   2.095375e+03   4.069535e+07      0s
+
+Stopped in 5 iterations and 0.00 seconds (0.00 work units)
+Iteration limit reached
+
+---------------------------------------------------------------------------
+Multi-objectives: stopped in 0.00 seconds (0.00 work units), solution count 1
+

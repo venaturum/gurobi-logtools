@@ -94,10 +94,10 @@ class SingleLogBase(Parser):
             add_model_type=self._add_model_type
         )
         summary.update(presolve_summary)
-        summary.update(self.multiobj_parser.get_summary())
+        model_type = presolve_summary.get("ModelType", "")
+        summary.update(self.multiobj_parser.get_summary(model_type=model_type))
         summary.update(self.norel_parser.get_summary())
         continuous_summary = self.continuous_parser.get_summary().copy()
-        model_type = presolve_summary.get("ModelType", "")
         has_discrete_variables = any(
             presolve_summary.get(key, 0) > 0
             for key in (

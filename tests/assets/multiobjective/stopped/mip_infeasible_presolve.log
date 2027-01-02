@@ -1,0 +1,39 @@
+
+Gurobi 14.0.0 (armlinux64, Python) logging started Sat Jan  2 10:09:30 2027
+
+Set parameter LogToConsole to value 0
+Set parameter LogFile to value "infeasible.log"
+Restricted license - for non-production use only - expires 2028-11-29
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (armlinux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: ARM64
+Thread count: 6 physical cores, 6 logical processors, using up to 6 threads
+
+Non-default parameters:
+LogToConsole  0
+
+Optimize a model with 26 rows, 60 columns and 1560 nonzeros (Max)
+Model fingerprint: 0xea3dcb43
+Model has 60 linear objective coefficients
+Variable types: 0 continuous, 60 integer (60 binary)
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+02]
+  Objective range  [1e+01, 1e+02]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [6e+01, 2e+03]
+
+
+---------------------------------------------------------------------------
+Multi-objectives: starting optimization (max) with 3 objectives... 
+---------------------------------------------------------------------------
+
+Multi-objectives: applying initial presolve...
+---------------------------------------------------------------------------
+
+Presolve removed 0 rows and 60 columns
+Presolve time: 0.00s
+
+---------------------------------------------------------------------------
+Multi-objectives: solved in 0.00 seconds (0.00 work units)
+Model is infeasible
+

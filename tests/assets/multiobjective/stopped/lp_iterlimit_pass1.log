@@ -1,0 +1,61 @@
+
+Gurobi 14.0.0 (armlinux64, Python) logging started Sat Jan  2 10:09:30 2027
+
+Set parameter LogToConsole to value 0
+Set parameter LogFile to value "lp_iterlimit.log"
+Restricted license - for non-production use only - expires 2028-11-29
+Set parameter IterationLimit to value 5
+Gurobi Optimizer version 14.0.0 build v14.0.0rc1 (armlinux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: ARM64
+Thread count: 6 physical cores, 6 logical processors, using up to 6 threads
+
+Non-default parameters:
+IterationLimit  5
+LogToConsole  0
+
+Optimize a model with 25 rows, 60 columns and 1500 nonzeros (Max)
+Model fingerprint: 0x277c7e7c
+Model has 60 linear objective coefficients
+Variable types: 60 continuous, 0 integer (0 binary)
+Coefficient statistics:
+  Matrix range     [1e+01, 1e+02]
+  Objective range  [1e+01, 1e+02]
+  Bounds range     [0e+00, 0e+00]
+  RHS range        [1e+03, 2e+03]
+
+
+---------------------------------------------------------------------------
+Multi-objectives: starting optimization (max) with 3 objectives... 
+---------------------------------------------------------------------------
+
+Multi-objectives: applying initial presolve...
+---------------------------------------------------------------------------
+
+Presolved: 25 rows, 60 columns, 1500 nonzeros
+---------------------------------------------------------------------------
+
+Multi-objectives: optimize objective 1 () ...
+---------------------------------------------------------------------------
+
+Optimize a model with 25 rows, 60 columns and 1500 nonzeros (Max)
+Model fingerprint: 0xd3786d4c
+Model has 60 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+01, 1e+02]
+  Objective range  [1e+01, 1e+02]
+  Bounds range     [2e+01, 2e+01]
+  RHS range        [1e+03, 2e+03]
+
+Presolve time: 0.00s
+Presolved: 25 rows, 60 columns, 1500 nonzeros
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    1.3859100e+04   6.547611e+03   0.000000e+00      0s
+
+Stopped in 5 iterations and 0.00 seconds (0.00 work units)
+Iteration limit reached
+
+---------------------------------------------------------------------------
+Multi-objectives: stopped in 0.00 seconds (0.00 work units)
+

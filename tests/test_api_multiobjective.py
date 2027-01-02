@@ -30,6 +30,76 @@ def test_numbobjpasses():
     np.testing.assert_array_equal(_get_summary_values("NumObjPasses"), [3, 2])
 
 
+def test_numobjpassesplanned():
+    np.testing.assert_array_equal(_get_summary_values("NumObjPassesPlanned"), [3, 2])
+
+
+def test_status():
+    assert list(_get_summary_values("Status")) == ["OPTIMAL", "OPTIMAL"]
+
+
+# Status and NumObjPasses are the values of the Gurobi attributes after each run.
+@pytest.mark.parametrize(
+    "name, status, num_passes, pass_statuses",
+    [
+        ("mip_timelimit_pass2", "TIME_LIMIT", 2, ["OPTIMAL", "TIME_LIMIT"]),
+        (
+            "mip_nodelimit_pass1_only",
+            "SUBOPTIMAL",
+            3,
+            ["NODE_LIMIT", "OPTIMAL", "OPTIMAL"],
+        ),
+        ("mip_infeasible_presolve", "INFEASIBLE", 0, []),
+        ("lp_iterlimit_pass1", "ITERATION_LIMIT", 0, ["ITERATION_LIMIT"]),
+        ("lp_iterlimit_pass2", "ITERATION_LIMIT", 1, ["OPTIMAL", "ITERATION_LIMIT"]),
+        ("qcp_iterlimit_pass1", "ITERATION_LIMIT", 1, ["ITERATION_LIMIT"]),
+        ("sos_nodelimit_pass1", "NODE_LIMIT", 1, ["NODE_LIMIT"]),
+    ],
+)
+def test_stopped_runs(name, status, num_passes, pass_statuses):
+    result = glt.parse(f"tests/assets/multiobjective/stopped/{name}.log")
+    run = result.summary().iloc[0]
+    assert run["Status"] == status
+    assert run["NumObjPasses"] == num_passes
+    assert run["NumObjPassesPlanned"] == 3
+    assert "ObjVal" not in run
+
+    passes = result.multiobj_summary()
+    assert len(passes) == len(pass_statuses)
+    if pass_statuses:
+        assert passes["Status"].to_list() == pass_statuses
+
+
+@pytest.mark.parametrize(
+    "path, last_line, missing",
+    [
+        # Without the final line, neither value is known.
+        (
+            "stopped/mip_timelimit_pass2.log",
+            "Time limit reached",
+            {"Status", "NumObjPasses"},
+        ),
+        # Cut just before the overall reason. The last pass doesn't explain why the
+        # run was stopped, or why there is no solution.
+        (
+            "stopped/mip_nodelimit_pass1_only.log",
+            "Multi-objectives: stopped",
+            {"Status"},
+        ),
+        ("stopped/mip_infeasible_presolve.log", "Multi-objectives: solved", {"Status"}),
+    ],
+)
+def test_truncated_runs(tmp_path, path, last_line, missing):
+    lines = open(f"tests/assets/multiobjective/{path}").read().splitlines()
+    end = next(i for i, line in enumerate(lines) if line.startswith(last_line))
+    truncated = tmp_path / "truncated.log"
+    truncated.write_text("\n".join(lines[: end + 1]))
+
+    summary = glt.parse(truncated).summary()
+    assert {"Status", "NumObjPasses"}.difference(summary.columns) == missing
+    assert summary["NumObjPassesPlanned"].to_list() == [3]
+
+
 def test_numbobj():
     np.testing.assert_array_equal(_get_summary_values("NumObj"), [4, 2])
 

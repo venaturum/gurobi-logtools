@@ -7,7 +7,9 @@
 - The `Log` column is now always present, and `Model` falls back to the model name, for logs that do not name a model file. This includes models built in gurobipy, Compute Server jobs and tuning workers. (#GH154)
 - Logs that stop during crossover no longer report the `Status` and `Runtime` of the barrier or PDHG solve as the final result. `BarrierRuntime` and `PDHGRuntime` are still available. (#GH158)
 - Parameter defaults for a Gurobi version that `gurobi-logtools` has no defaults for now come from the closest earlier version, instead of always from 13.0.0. There is a warning if that is a different major or minor version. (#GH160)
+- `summary()` now has a `Status` for multi-objective runs that were solved, and for those stopped without an overall reason in the log
 ### Changed
+- `NumObjPasses` in `summary()` now matches the Gurobi attribute: the number of optimization passes performed. This differs from before for runs that were stopped early. The number of passes planned, which it used to contain, is in the new column `NumObjPassesPlanned`.
 - The command line tool now only writes the timeline sheets (`norel`, `rootlp`, `nodelog`, `pretreesols`) when `--timelines` is given. Previously the first three were always written.
 - In glob patterns passed to `gurobi_logtools.parse`, `**` now matches any number of nested directories. Previously it only matched one level. (#GH152)
 - Files with no Gurobi log in them are now skipped with a warning. Previously they added an empty row to the summary, or made `summary()` fail if there were no other files. (#GH156)

@@ -89,7 +89,7 @@ class DummyParser(Parser):
     def parse(self, line: str) -> ParseResult:
         return ParseResult(matched=False)
 
-    def get_summary(self) -> Dict:
+    def get_summary(self, model_type: str = "") -> Dict:
         return {}
 
     def get_objn_summaries(self) -> List[Dict]:
